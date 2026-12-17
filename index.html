@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>5Track - 5년 주기 기록 다이어리</title>
+  <meta name="description" content="일상·낚시·주식 5년 타임라인 기록 웹앱 (테스트)" />
+  <meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="5Track" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M44 16H24L21 29H37C42.5 29 46 32.5 46 38C46 43.8 41.5 48 34.5 48H20' fill='none' stroke='%2338BDF8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M44 21H26' stroke='%2334D399' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M22 43H34' stroke='%23FBBF24' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <!-- Open Graph: 카카오톡·메신저 공유 미리보기 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="5Track" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="5Track - 5년 주기 기록 다이어리" />
+  <meta property="og:description" content="일상·낚시·주식 5년 타임라인 기록 웹앱 (테스트)" />
+  <meta property="og:url" content="https://kukjaeyim-jpg.github.io/5track/" />
+  <meta property="og:image" content="https://kukjaeyim-jpg.github.io/5track/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="5Track 5년 주기 기록 다이어리" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="5Track - 5년 주기 기록 다이어리" />
+  <meta name="twitter:description" content="일상·낚시·주식 5년 타임라인 기록 웹앱 (테스트)" />
+  <meta name="twitter:image" content="https://kukjaeyim-jpg.github.io/5track/og-image.png" />
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --border: #dce3ee;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --text-soft: #6b7280;
+      --accent: #0ea5e9;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(14, 165, 233, 0.12);
+      --daily: #3b82f6;
+      --fishing: #10b981;
+      --stock: #f59e0b;
+      --profit: #e11d48;
+      --loss: #2563eb;
+      --danger: #dc2626;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --font-scale: 1;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --surface: #131e32;
+        --surface-2: #1b2942;
+        --border: #263859;
+        --text: #f3f6fc;
+        --text-muted: #cbd5e1;
+        --text-soft: #94a3b8;
+        --accent: #38bdf8;
+        --accent-ink: #071324;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+        --daily: #60a5fa;
+        --fishing: #34d399;
+        --stock: #fbbf24;
+        --profit: #fb7185;
+        --loss: #60a5fa;
+        --danger: #f87171;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: calc(18px * var(--font-scale));
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 14px 14px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: transparent;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 0 12px;
+      font-size: 0.88rem;
+      border-radius: 12px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    /* Date Bar */
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .date-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Chips */
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 1.5px solid var(--border);
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .nav-tab {
+      min-height: 48px;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .nav-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Timeline Cards */
+    .section-heading {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 4px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .year-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .year-card.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .year-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .year-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .year-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .year-badge.is-today {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .year-rel {
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .entry-block {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+
+    .entry-block-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .entry-body {
+      font-size: 1rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
+
+    .empty-state {
+      color: var(--text-soft);
+      font-size: 0.95rem;
+      padding: 6px 0;
+    }
+
+    /* Editor View */
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: 8px 0;
+    }
+
+    .module-toggles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .module-toggle {
+      min-height: 52px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .module-toggle.on {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .seg-btn.buy-active {
+      background: rgba(225, 29, 72, 0.14);
+      border-color: var(--profit);
+      color: var(--profit);
+    }
+
+    .seg-btn.sell-active {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: var(--loss);
+      color: var(--loss);
+    }
+
+    .calc-preview {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .profit-text { color: var(--profit); font-weight: 800; }
+    .loss-text { color: var(--loss); font-weight: 800; }
+
+    .draft-list-item {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    /* Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .cal-head {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      padding: 4px 0;
+    }
+
+    .cal-cell {
+      min-height: 54px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      cursor: pointer;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .cal-cell.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .cal-dots {
+      display: flex;
+      gap: 3px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+    }
+
+    /* Toast & Inline Confirm */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .confirm-banner {
+      background: var(--surface);
+      border: 2px solid var(--danger);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    /* Tester Banner */
+    .test-banner {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar" id="mainTopbar">
+      <div class="brand">
+        <!-- Layered Dark Stack Track SVG Icon -->
+        <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A" stroke="#263859" stroke-width="2"/>
+          <path d="M44 16H24L21 29H37C42.5 29 46 32.5 46 38C46 43.8 41.5 48 34.5 48H20" fill="none" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M44 21H26" fill="none" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>
+          <path d="M22 43H34" fill="none" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">5Track</h1>
+          <div class="brand-sub">5년 타임라인 · 일상·낚시·주식</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="fontToggleBtn" type="button" title="글씨 크기 전환">가+</button>
+        <button class="btn btn-primary" id="quickAddBtn" type="button">+ 빠른 기록</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: 5-Year Timeline Home -->
+    <main id="viewTimeline">
+      <section class="card">
+        <div class="date-nav">
+          <button class="btn btn-sm" id="prevDayBtn" type="button" aria-label="이전 날짜">◀</button>
+          <input class="date-input" id="baseDateInput" type="date" aria-label="기준 날짜" />
+          <button class="btn btn-sm" id="nextDayBtn" type="button" aria-label="다음 날짜">▶</button>
+          <button class="btn btn-sm" id="todayBtn" type="button">오늘</button>
+        </div>
+        <div class="chip-row" id="filterRow">
+          <button class="chip active" data-filter="all" type="button">전체</button>
+          <button class="chip" data-filter="daily" type="button">📝 일상</button>
+          <button class="chip" data-filter="fishing" type="button">🎣 낚시</button>
+          <button class="chip" data-filter="stock" type="button">📈 주식</button>
+        </div>
+      </section>
+
+      <div class="test-banner" id="testBanner">
+        🧪 <strong>테스트용 웹앱</strong> · 기록은 <strong>이 기기의 이 브라우저</strong>에만 저장되고 다른 사람과 섞이지 않아요.
+      </div>
+
+      <div class="section-heading">
+        <span id="timelineHeading">N년 전 오늘</span>
+        <span class="year-rel" id="timelineCountLabel"></span>
+      </div>
+
+      <div id="deleteConfirmContainer"></div>
+      <div id="timelineList"></div>
+    </main>
+
+    <!-- VIEW 2: Analytics & Calendar -->
+    <main id="viewCalendar" class="hidden">
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <section class="card">
+        <div class="date-nav">
+          <button class="btn btn-sm" id="prevMonthBtn" type="button">◀</button>
+          <div style="flex:1;text-align:center;font-weight:800;font-size:1.05rem;" id="calMonthLabel"></div>
+          <button class="btn btn-sm" id="nextMonthBtn" type="button">▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="tag-row" style="margin-top:12px;">
+          <span class="tag"><span class="dot" style="background:var(--daily)"></span>일상</span>
+          <span class="tag"><span class="dot" style="background:var(--fishing)"></span>낚시</span>
+          <span class="tag"><span class="dot" style="background:var(--profit)"></span>주식 수익</span>
+          <span class="tag"><span class="dot" style="background:var(--loss)"></span>주식 손실/매수</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 3: Settings & Backup -->
+    <main id="viewSettings" class="hidden">
+      <section class="card">
+        <h2 style="margin:0 0 8px;font-size:1.15rem;">데이터 보관 & 내보내기</h2>
+        <p style="margin:0 0 14px;color:var(--text-muted);font-size:0.95rem;">
+          기록은 서버로 보내지 않고 <strong>지금 쓰는 브라우저(이 기기)의 저장공간</strong>에만 보관됩니다. 브라우저 데이터를 지우거나 시크릿 창을 쓰면 사라지니, 남겨 두고 싶은 기록은 CSV로 내려받아 두세요. 비밀 포인트가 켜진 낚시 좌표는 CSV 내보내기에서 자동으로 제외됩니다.
+        </p>
+        <div style="display:grid;gap:10px;">
+          <button class="btn btn-primary btn-block" id="exportCsvBtn" type="button">📥 전체 기록 CSV로 내보내기</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 8px;font-size:1.1rem;">안내</h2>
+        <p style="margin:0;color:var(--text-soft);font-size:0.92rem;">
+          • 5년 타임라인은 선택한 날짜(MM-DD)의 올해부터 4년 전까지를 한눈에 비교합니다.<br/>
+          • 주식 매수 시에는 매수금액만, 매도 시에는 실현손익과 수익률을 자동 계산합니다.<br/>
+          • 카카오톡 안에서 글씨가 작게 보이면 오른쪽 위 <strong>가+</strong>를 눌러 키울 수 있어요.<br/>
+          • 처음 열면 이해를 돕기 위한 <strong>예시 기록 3건</strong>이 들어 있습니다. 카드의 <strong>삭제</strong>를 눌러 지우고 내 기록을 시작하세요.
+        </p>
+      </section>
+    </main>
+
+    <!-- VIEW 4: Full-page Module Editor -->
+    <main id="viewEditor" class="hidden">
+      <div class="editor-header">
+        <button class="btn btn-sm" id="editorBackBtn" type="button">← 홈으로</button>
+        <strong class="mono" id="editorDateTitle" style="font-size:1.05rem;"></strong>
+        <button class="btn btn-primary btn-sm" id="editorSaveTopBtn" type="button">저장</button>
+      </div>
+
+      <div id="unsavedConfirmContainer"></div>
+
+      <section class="card">
+        <div class="field-group" style="margin-bottom:10px;">
+          <label class="field-label" for="editorDateInput">기록 날짜</label>
+          <input class="input mono" id="editorDateInput" type="date" />
+        </div>
+        <div class="module-toggles">
+          <button class="module-toggle on" id="toggleDaily" type="button">📝 일상</button>
+          <button class="module-toggle" id="toggleFishing" type="button">🎣 낚시</button>
+          <button class="module-toggle" id="toggleStock" type="button">📈 주식</button>
+        </div>
+      </section>
+
+      <!-- Daily Module -->
+      <section class="card" id="secDaily">
+        <h2 style="margin:0 0 12px;font-size:1.08rem;">📝 일상 메모</h2>
+        <div class="field-group">
+          <span class="field-label">오늘의 기분</span>
+          <div class="chip-row" id="moodChips">
+            <button class="chip active" data-mood="평온" type="button">😌 평온</button>
+            <button class="chip" data-mood="기쁨" type="button">😊 기쁨</button>
+            <button class="chip" data-mood="집중" type="button">🎯 집중</button>
+            <button class="chip" data-mood="아쉬움" type="button">😕 아쉬움</button>
+            <button class="chip" data-mood="피곤" type="button">😴 피곤</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dailyWeather">날씨</label>
+          <select class="select" id="dailyWeather">
+            <option value="☀️ 맑음">☀️ 맑음</option>
+            <option value="⛅ 구름">⛅ 구름</option>
+            <option value="🌧️ 비">🌧️ 비</option>
+            <option value="💨 바람">💨 바람</option>
+            <option value="❄️ 눈">❄️ 눈</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="dailyContent">하루 기록</label>
+          <textarea class="textarea" id="dailyContent" placeholder="오늘 있었던 일이나 생각을 편하게 적어보세요"></textarea>
+        </div>
+      </section>
+
+      <!-- Fishing Module -->
+      <section class="card hidden" id="secFishing">
+        <h2 style="margin:0 0 12px;font-size:1.08rem;">🎣 낚시 조과 (여러 건 추가 가능)</h2>
+
+        <div id="fishingDraftList"></div>
+
+        <div class="field-group">
+          <label class="field-label" for="fishLocation">출조지 / 포인트명</label>
+          <input class="input" id="fishLocation" type="text" placeholder="예: 거제 지세포 방파제" />
+        </div>
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:800;font-size:0.95rem;">🔒 비밀 포인트 비공개</div>
+            <div style="font-size:0.82rem;color:var(--text-soft);">CSV 내보내기 시 세부 위치 숨김</div>
+          </div>
+          <button class="btn btn-sm" id="fishSecretBtn" type="button">켜짐</button>
+        </div>
+        <div class="row-2">
+          <div class="field-group">
+            <label class="field-label" for="fishSpecies">어종 *</label>
+            <input class="input" id="fishSpecies" type="text" placeholder="예: 감성돔, 볼락" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fishLength">체장 (cm)</label>
+            <input class="input mono" id="fishLength" type="number" inputmode="decimal" placeholder="예: 32" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field-group">
+            <label class="field-label" for="fishBait">히트 미끼 / 루어</label>
+            <input class="input" id="fishBait" type="text" placeholder="예: 크릴, 갯지렁이" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fishTide">물때 / 수온</label>
+            <input class="input" id="fishTide" type="text" placeholder="예: 6물 · 들물" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="fishMemo">낚시 상세 메모 (채비·입질 패턴 등)</label>
+          <textarea class="textarea" id="fishMemo" placeholder="채비 호수, 바닥 수심, 입질 시간대 등을 자유롭게 기록하세요"></textarea>
+        </div>
+        <button class="btn btn-block" id="addFishingItemBtn" type="button">+ 이 조과 목록에 추가</button>
+      </section>
+
+      <!-- Stock Module -->
+      <section class="card hidden" id="secStock">
+        <h2 style="margin:0 0 12px;font-size:1.08rem;">📈 주식 매매 (여러 종목 추가 가능)</h2>
+
+        <div id="stockDraftList"></div>
+
+        <div class="field-group">
+          <span class="field-label">매매 구분</span>
+          <div class="seg-control">
+            <button class="seg-btn buy-active" id="sideBuyBtn" type="button">매수 (BUY)</button>
+            <button class="seg-btn" id="sideSellBtn" type="button">매도 (SELL)</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="stockName">종목명 *</label>
+          <input class="input" id="stockName" type="text" placeholder="예: 삼성전자, SK하이닉스" />
+        </div>
+
+        <!-- BUY fields -->
+        <div id="buyFields">
+          <div class="row-2">
+            <div class="field-group">
+              <label class="field-label" for="buyPrice">매수가 (원) *</label>
+              <input class="input mono" id="buyPrice" type="number" inputmode="numeric" placeholder="예: 71700" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="buyQty">수량 (주) *</label>
+              <input class="input mono" id="buyQty" type="number" inputmode="numeric" placeholder="예: 10" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SELL fields (completely separated!) -->
+        <div id="sellFields" class="hidden">
+          <div class="row-2">
+            <div class="field-group">
+              <label class="field-label" for="sellAvgPrice">매수 평단가 (원) *</label>
+              <input class="input mono" id="sellAvgPrice" type="number" inputmode="numeric" placeholder="예: 71700" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="sellPrice">매도가 / 청산가 (원) *</label>
+              <input class="input mono" id="sellPrice" type="number" inputmode="numeric" placeholder="예: 78000" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sellQty">매도 수량 (주) *</label>
+            <input class="input mono" id="sellQty" type="number" inputmode="numeric" placeholder="예: 10" />
+          </div>
+        </div>
+
+        <div class="calc-preview" id="stockCalcPreview">
+          <span style="color:var(--text-soft);font-size:0.9rem;">금액을 입력하면 자동 계산됩니다</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="stockReason">매매 사유 및 복기 노트</label>
+          <textarea class="textarea" id="stockReason" placeholder="매수/매도 이유, 당시 시장 분위기, 다음 참고할 점"></textarea>
+        </div>
+
+        <button class="btn btn-block" id="addStockItemBtn" type="button">+ 이 종목 목록에 추가</button>
+      </section>
+
+      <div style="display:grid;gap:10px;margin-top:8px;">
+        <button class="btn btn-primary btn-block" id="editorSaveBottomBtn" type="button">💾 로컬에 저장하고 홈으로</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="bottom-nav" id="bottomNav">
+    <div class="bottom-nav-inner">
+      <button class="nav-tab active" data-tab="timeline" type="button">📅 5년 타임라인</button>
+      <button class="nav-tab" data-tab="calendar" type="button">📊 분석·달력</button>
+      <button class="nav-tab" data-tab="settings" type="button">⚙️ 백업·설정</button>
+    </div>
+  </nav>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    (function () {
+      const ENTRY_PREFIX = "5track:entry:";
+      const INIT_KEY = "5track:initialized_v2";
+      const FONT_KEY = "5track:font_large";
+
+      // 오늘 기준 날짜 키 (외부 테스터가 열자마자 오늘 타임라인을 보도록)
+      function dateKeyOf(dt) {
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getDate()).padStart(2, "0");
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      const TODAY_KEY = dateKeyOf(new Date());
+
+      const state = {
+        activeTab: "timeline",
+        baseDate: TODAY_KEY,
+        calMonth: TODAY_KEY.slice(0, 7),
+        filter: "all",
+        highlightDate: null,
+        fontLarge: localStorage.getItem(FONT_KEY) === "1",
+        editor: null
+      };
+
+      // Seed initial sample entries only once so the 5-year timeline is visible right away.
+      // Dates are relative to today so every tester sees a filled timeline on first open.
+      function seedInitialDataIfNeeded() {
+        if (localStorage.getItem(INIT_KEY)) return;
+
+        const now = new Date();
+        const todayKey = TODAY_KEY;
+        const yearAgoKey = dateKeyOf(new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()));
+        const twoYearsAgoKey = dateKeyOf(new Date(now.getFullYear() - 2, now.getMonth(), now.getDate()));
+
+        const samples = {};
+
+        samples[todayKey] = {
+          date: todayKey,
+          daily: {
+            mood: "기쁨",
+            weather: "☀️ 맑음",
+            content: "5Track 테스트 버전 첫 기록! 오늘부터 5년 타임라인을 채워 봅니다."
+          },
+          fishing: [],
+          stocks: []
+        };
+
+        samples[yearAgoKey] = {
+          date: yearAgoKey,
+          daily: {
+            mood: "평온",
+            weather: "⛅ 구름",
+            content: "1년 전 오늘, 연말 배당주 점검하던 날."
+          },
+          fishing: [],
+          stocks: [
+            {
+              side: "BUY",
+              name: "SK하이닉스",
+              price: 174000,
+              qty: 5,
+              total: 870000,
+              reason: "연말 배당 및 HBM 수요 기대감으로 분할 매수"
+            }
+          ]
+        };
+
+        samples[twoYearsAgoKey] = {
+          date: twoYearsAgoKey,
+          daily: {
+            mood: "아쉬움",
+            weather: "💨 바람",
+            content: "거제 외포에 나왔는데 낚시 중에 기술주 하락 소식. 일부 저가 매수 후 복기."
+          },
+          fishing: [
+            {
+              location: "거제 외포항",
+              secret: true,
+              species: "볼락, 쏨뱅이",
+              length: "15",
+              bait: "갯지렁이",
+              tide: "들물 초입",
+              memo: "감성돔은 입질이 없었고 발밑 석축 근처에서 볼락 위주로 마리수 손맛."
+            }
+          ],
+          stocks: [
+            {
+              side: "BUY",
+              name: "삼성전기",
+              price: 121000,
+              qty: 2,
+              total: 242000,
+              reason: "5일 연속 상승 후 눌림목 진입. 종가 확인 후 추가 대응 예정."
+            }
+          ]
+        };
+
+        Object.keys(samples).forEach((d) => {
+          if (!localStorage.getItem(ENTRY_PREFIX + d)) {
+            localStorage.setItem(ENTRY_PREFIX + d, JSON.stringify(samples[d]));
+          }
+        });
+        localStorage.setItem(INIT_KEY, "1");
+      }
+
+      function getEntry(dateStr) {
+        try {
+          const raw = localStorage.getItem(ENTRY_PREFIX + dateStr);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function saveEntry(dateStr, data) {
+        const hasDaily = data.daily && data.daily.content && data.daily.content.trim() !== "";
+        const hasFish = data.fishing && data.fishing.length > 0;
+        const hasStock = data.stocks && data.stocks.length > 0;
+        if (!hasDaily && !hasFish && !hasStock) {
+          localStorage.removeItem(ENTRY_PREFIX + dateStr);
+          return;
+        }
+        localStorage.setItem(ENTRY_PREFIX + dateStr, JSON.stringify({
+          date: dateStr,
+          daily: hasDaily ? data.daily : null,
+          fishing: data.fishing || [],
+          stocks: data.stocks || []
+        }));
+      }
+
+      function getAllEntries() {
+        const out = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(ENTRY_PREFIX)) {
+            try {
+              const obj = JSON.parse(localStorage.getItem(k));
+              if (obj && obj.date) out.push(obj);
+            } catch {}
+          }
+        }
+        return out.sort((a, b) => b.date.localeCompare(a.date));
+      }
+
+      function fmtWon(n) {
+        const num = Math.round(Number(n) || 0);
+        return (num < 0 ? "-₩" : "₩") + Math.abs(num).toLocaleString("ko-KR");
+      }
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+      }
+
+      function applyFontScale() {
+        document.documentElement.style.setProperty("--font-scale", state.fontLarge ? "1.14" : "1");
+        document.getElementById("fontToggleBtn").textContent = state.fontLarge ? "가-" : "가+";
+      }
+
+      function shiftDate(dateStr, days) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(y, m - 1, d + days);
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getDate()).padStart(2, "0");
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      function renderTimeline() {
+        const base = state.baseDate;
+        document.getElementById("baseDateInput").value = base;
+        const [baseYear, mm, dd] = base.split("-").map(Number);
+        document.getElementById("timelineHeading").textContent = `${mm}월 ${dd}일의 5년 타임라인`;
+
+        const listEl = document.getElementById("timelineList");
+        listEl.innerHTML = "";
+        let totalShown = 0;
+
+        for (let offset = 0; offset < 5; offset++) {
+          const y = baseYear - offset;
+          const dateKey = `${y}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+          const entry = getEntry(dateKey);
+          const relLabel = offset === 0 ? "올해" : `${offset}년 전`;
+
+          const showDaily = entry && entry.daily && (state.filter === "all" || state.filter === "daily");
+          const showFish = entry && entry.fishing && entry.fishing.length > 0 && (state.filter === "all" || state.filter === "fishing");
+          const showStock = entry && entry.stocks && entry.stocks.length > 0 && (state.filter === "all" || state.filter === "stock");
+          const hasVisible = showDaily || showFish || showStock;
+
+          if (hasVisible) totalShown++;
+
+          const card = document.createElement("article");
+          card.className = "year-card" + (state.highlightDate === dateKey ? " highlight" : "");
+
+          let bodyHtml = "";
+          if (!entry) {
+            bodyHtml = `<div class="empty-state">조용히 지나간 날 · 미기입 부담 없이 비워둡니다.</div>`;
+          } else if (!hasVisible) {
+            bodyHtml = `<div class="empty-state">선택한 필터에 해당하는 기록이 없습니다.</div>`;
+          } else {
+            if (showDaily) {
+              bodyHtml += `
+                <div class="entry-block">
+                  <div class="entry-block-title">
+                    <span>📝 일상 메모</span>
+                    <span style="color:var(--text-soft);font-size:0.82rem;">${escapeHtml(entry.daily.weather)} · ${escapeHtml(entry.daily.mood)}</span>
+                  </div>
+                  <div class="entry-body">${escapeHtml(entry.daily.content)}</div>
+                </div>
+              `;
+            }
+            if (showFish) {
+              entry.fishing.forEach((f) => {
+                const tags = [];
+                if (f.location) tags.push((f.secret ? "🔒 " : "📍 ") + f.location);
+                if (f.length) tags.push(`${f.length}cm`);
+                if (f.bait) tags.push(`미끼: ${f.bait}`);
+                if (f.tide) tags.push(f.tide);
+                bodyHtml += `
+                  <div class="entry-block">
+                    <div class="entry-block-title">
+                      <span>🎣 ${escapeHtml(f.species || "낚시 조과")}</span>
+                    </div>
+                    <div class="tag-row">${tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+                    ${f.memo ? `<div class="entry-body" style="margin-top:8px;">${escapeHtml(f.memo)}</div>` : ""}
+                  </div>
+                `;
+              });
+            }
+            if (showStock) {
+              entry.stocks.forEach((s) => {
+                const isSell = s.side === "SELL";
+                const badge = isSell ? `<span class="loss-text">매도</span>` : `<span class="profit-text">매수</span>`;
+                let calcLine = "";
+                if (isSell) {
+                  const pnlClass = (s.pnl || 0) >= 0 ? "profit-text" : "loss-text";
+                  const sign = (s.pnl || 0) >= 0 ? "+" : "";
+                  calcLine = `매도가 ${fmtWon(s.sellPrice)} × ${s.qty}주 · <span class="${pnlClass}">${sign}${fmtWon(s.pnl)} (${sign}${(s.rate || 0).toFixed(2)}%)</span>`;
+                } else {
+                  calcLine = `매수가 ${fmtWon(s.price)} × ${s.qty}주 · 총 ${fmtWon(s.total)}`;
+                }
+                bodyHtml += `
+                  <div class="entry-block">
+                    <div class="entry-block-title">
+                      <span>📈 ${escapeHtml(s.name)}</span>
+                      ${badge}
+                    </div>
+                    <div class="mono" style="font-size:0.9rem;">${calcLine}</div>
+                    ${s.reason ? `<div class="entry-body" style="margin-top:6px;">${escapeHtml(s.reason)}</div>` : ""}
+                  </div>
+                `;
+              });
+            }
+          }
+
+          card.innerHTML = `
+            <div class="year-header">
+              <div class="year-badge-wrap">
+                <span class="year-badge ${offset === 0 ? "is-today" : ""}">${y}</span>
+                <span class="year-rel">${relLabel} · ${mm}월 ${dd}일</span>
+              </div>
+            </div>
+            ${bodyHtml}
+            <div class="card-actions">
+              ${entry ? `<button class="btn btn-sm btn-danger" data-del="${dateKey}" type="button">삭제</button>` : ""}
+              <button class="btn btn-sm ${entry ? "" : "btn-primary"}" data-edit="${dateKey}" type="button">${entry ? "수정" : `+ ${y}년 기록하기`}</button>
+            </div>
+          `;
+          listEl.appendChild(card);
+        }
+
+        document.getElementById("timelineCountLabel").textContent = `${totalShown}개 연도 기록`;
+
+        listEl.querySelectorAll("[data-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => openEditor(btn.dataset.edit));
+        });
+
+        listEl.querySelectorAll("[data-del]").forEach((btn) => {
+          btn.addEventListener("click", () => askDelete(btn.dataset.del));
+        });
+      }
+
+      function askDelete(dateKey) {
+        const box = document.getElementById("deleteConfirmContainer");
+        box.innerHTML = `
+          <div class="confirm-banner">
+            <div style="font-weight:800;margin-bottom:8px;">${dateKey} 기록을 모두 삭제할까요?</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button class="btn btn-sm" id="cancelDelBtn" type="button">취소</button>
+              <button class="btn btn-sm btn-danger" id="confirmDelBtn" type="button">삭제하기</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("cancelDelBtn").onclick = () => { box.innerHTML = ""; };
+        document.getElementById("confirmDelBtn").onclick = () => {
+          localStorage.removeItem(ENTRY_PREFIX + dateKey);
+          box.innerHTML = "";
+          showToast("기록을 삭제했어요");
+          renderTimeline();
+        };
+      }
+
+      function renderCalendar() {
+        const entries = getAllEntries();
+        const entryMap = {};
+        let fishCount = 0;
+        let realizedSum = 0;
+        let buySum = 0;
+
+        entries.forEach((e) => {
+          entryMap[e.date] = e;
+          fishCount += (e.fishing || []).length;
+          (e.stocks || []).forEach((s) => {
+            if (s.side === "SELL") realizedSum += Number(s.pnl || 0);
+            else buySum += Number(s.total || 0);
+          });
+        });
+
+        const pnlClass = realizedSum >= 0 ? "profit-text" : "loss-text";
+        const sign = realizedSum >= 0 ? "+" : "";
+        document.getElementById("statsGrid").innerHTML = `
+          <div class="stat-box">
+            <div class="stat-label">총 기록 일수</div>
+            <div class="stat-val mono">${entries.length}일</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">낚시 출조 기록</div>
+            <div class="stat-val mono">${fishCount}건</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">누적 실현 손익</div>
+            <div class="stat-val mono ${pnlClass}">${sign}${fmtWon(realizedSum)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">누적 매수 금액</div>
+            <div class="stat-val mono">${fmtWon(buySum)}</div>
+          </div>
+        `;
+
+        const [y, m] = state.calMonth.split("-").map(Number);
+        document.getElementById("calMonthLabel").textContent = `${y}년 ${m}월`;
+
+        const grid = document.getElementById("calGrid");
+        const heads = ["일", "월", "화", "수", "목", "금", "토"];
+        grid.innerHTML = heads.map((h) => `<div class="cal-head">${h}</div>`).join("");
+
+        const firstDay = new Date(y, m - 1, 1).getDay();
+        const daysInMonth = new Date(y, m, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+          grid.innerHTML += `<div></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateKey = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const e = entryMap[dateKey];
+          let dots = "";
+          if (e) {
+            if (e.daily) dots += `<span class="dot" style="background:var(--daily)"></span>`;
+            if (e.fishing && e.fishing.length) dots += `<span class="dot" style="background:var(--fishing)"></span>`;
+            if (e.stocks && e.stocks.length) {
+              const hasProfit = e.stocks.some((s) => s.side === "SELL" && (s.pnl || 0) >= 0);
+              dots += `<span class="dot" style="background:${hasProfit ? "var(--profit)" : "var(--loss)"}"></span>`;
+            }
+          }
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cal-cell" + (dateKey === state.baseDate ? " selected" : "");
+          btn.innerHTML = `<span>${d}</span><div class="cal-dots">${dots}</div>`;
+          btn.addEventListener("click", () => {
+            state.baseDate = dateKey;
+            state.highlightDate = dateKey;
+            switchTab("timeline");
+          });
+          grid.appendChild(btn);
+        }
+      }
+
+      // Editor Logic
+      function openEditor(dateStr) {
+        const existing = getEntry(dateStr);
+        state.editor = {
+          date: dateStr,
+          dailyOn: existing ? !!existing.daily : true,
+          fishingOn: existing ? existing.fishing.length > 0 : false,
+          stockOn: existing ? existing.stocks.length > 0 : false,
+          mood: existing && existing.daily ? existing.daily.mood : "평온",
+          weather: existing && existing.daily ? existing.daily.weather : "☀️ 맑음",
+          content: existing && existing.daily ? existing.daily.content : "",
+          fishingList: existing ? JSON.parse(JSON.stringify(existing.fishing || [])) : [],
+          stockList: existing ? JSON.parse(JSON.stringify(existing.stocks || [])) : [],
+          fishSecret: true,
+          stockSide: "BUY",
+          dirty: false
+        };
+
+        document.getElementById("unsavedConfirmContainer").innerHTML = "";
+        document.getElementById("editorDateInput").value = dateStr;
+        document.getElementById("editorDateTitle").textContent = dateStr;
+        document.getElementById("dailyWeather").value = state.editor.weather;
+        document.getElementById("dailyContent").value = state.editor.content;
+        clearFishingInputs();
+        clearStockInputs();
+        syncEditorUI();
+
+        document.getElementById("mainTopbar").classList.add("hidden");
+        document.getElementById("bottomNav").classList.add("hidden");
+        document.getElementById("viewTimeline").classList.add("hidden");
+        document.getElementById("viewCalendar").classList.add("hidden");
+        document.getElementById("viewSettings").classList.add("hidden");
+        document.getElementById("viewEditor").classList.remove("hidden");
+        window.scrollTo(0, 0);
+      }
+
+      function closeEditorToHome() {
+        state.editor = null;
+        document.getElementById("viewEditor").classList.add("hidden");
+        document.getElementById("mainTopbar").classList.remove("hidden");
+        document.getElementById("bottomNav").classList.remove("hidden");
+        switchTab("timeline");
+      }
+
+      function tryCloseEditor() {
+        if (!state.editor) return closeEditorToHome();
+        const hasPendingFish = document.getElementById("fishSpecies").value.trim() !== "" || document.getElementById("fishMemo").value.trim() !== "";
+        const hasPendingStock = document.getElementById("stockName").value.trim() !== "";
+        if (!state.editor.dirty && !hasPendingFish && !hasPendingStock) {
+          closeEditorToHome();
+          return;
+        }
+        const box = document.getElementById("unsavedConfirmContainer");
+        box.innerHTML = `
+          <div class="confirm-banner">
+            <div style="font-weight:800;margin-bottom:8px;">저장하지 않고 홈으로 나갈까요?</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button class="btn btn-sm" id="stayEditBtn" type="button">계속 쓰기</button>
+              <button class="btn btn-sm btn-danger" id="discardEditBtn" type="button">나가기</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("stayEditBtn").onclick = () => { box.innerHTML = ""; };
+        document.getElementById("discardEditBtn").onclick = () => closeEditorToHome();
+      }
+
+      function syncEditorUI() {
+        const ed = state.editor;
+        if (!ed) return;
+
+        document.getElementById("toggleDaily").classList.toggle("on", ed.dailyOn);
+        document.getElementById("toggleFishing").classList.toggle("on", ed.fishingOn);
+        document.getElementById("toggleStock").classList.toggle("on", ed.stockOn);
+
+        document.getElementById("secDaily").classList.toggle("hidden", !ed.dailyOn);
+        document.getElementById("secFishing").classList.toggle("hidden", !ed.fishingOn);
+        document.getElementById("secStock").classList.toggle("hidden", !ed.stockOn);
+
+        document.querySelectorAll("#moodChips .chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.mood === ed.mood);
+        });
+
+        document.getElementById("fishSecretBtn").textContent = ed.fishSecret ? "켜짐" : "꺼짐";
+        document.getElementById("fishSecretBtn").classList.toggle("btn-primary", ed.fishSecret);
+
+        const isBuy = ed.stockSide === "BUY";
+        document.getElementById("sideBuyBtn").classList.toggle("buy-active", isBuy);
+        document.getElementById("sideSellBtn").classList.toggle("sell-active", !isBuy);
+        document.getElementById("buyFields").classList.toggle("hidden", !isBuy);
+        document.getElementById("sellFields").classList.toggle("hidden", isBuy);
+
+        renderFishingDraftList();
+        renderStockDraftList();
+        updateStockCalcPreview();
+      }
+
+      function clearFishingInputs() {
+        ["fishLocation", "fishSpecies", "fishLength", "fishBait", "fishTide", "fishMemo"].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+      }
+
+      function clearStockInputs() {
+        ["stockName", "buyPrice", "buyQty", "sellAvgPrice", "sellPrice", "sellQty", "stockReason"].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+      }
+
+      function renderFishingDraftList() {
+        const box = document.getElementById("fishingDraftList");
+        const list = state.editor.fishingList;
+        if (!list.length) {
+          box.innerHTML = "";
+          return;
+        }
+        box.innerHTML = list.map((f, idx) => `
+          <div class="draft-list-item">
+            <div>
+              <strong>🎣 ${escapeHtml(f.species)}</strong> ${f.length ? `<span class="mono">(${escapeHtml(f.length)}cm)</span>` : ""}
+              <div style="font-size:0.85rem;color:var(--text-soft);margin-top:2px;">
+                ${f.secret ? "🔒 " : ""}${escapeHtml(f.location || "출조지 미입력")} ${f.bait ? `· ${escapeHtml(f.bait)}` : ""}
+              </div>
+              ${f.memo ? `<div style="font-size:0.88rem;margin-top:4px;">${escapeHtml(f.memo)}</div>` : ""}
+            </div>
+            <button class="btn btn-sm btn-danger" data-rm-fish="${idx}" type="button">삭제</button>
+          </div>
+        `).join("");
+
+        box.querySelectorAll("[data-rm-fish]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.editor.fishingList.splice(Number(b.dataset.rmFish), 1);
+            state.editor.dirty = true;
+            renderFishingDraftList();
+          });
+        });
+      }
+
+      function renderStockDraftList() {
+        const box = document.getElementById("stockDraftList");
+        const list = state.editor.stockList;
+        if (!list.length) {
+          box.innerHTML = "";
+          return;
+        }
+        box.innerHTML = list.map((s, idx) => {
+          const isSell = s.side === "SELL";
+          const sign = (s.pnl || 0) >= 0 ? "+" : "";
+          const pnlClass = (s.pnl || 0) >= 0 ? "profit-text" : "loss-text";
+          const sub = isSell
+            ? `매도 ${fmtWon(s.sellPrice)} × ${s.qty}주 · <span class="${pnlClass}">${sign}${fmtWon(s.pnl)} (${sign}${(s.rate || 0).toFixed(2)}%)</span>`
+            : `매수 ${fmtWon(s.price)} × ${s.qty}주 · 총 ${fmtWon(s.total)}`;
+          return `
+            <div class="draft-list-item">
+              <div>
+                <strong>📈 ${escapeHtml(s.name)}</strong>
+                <div class="mono" style="font-size:0.86rem;margin-top:2px;">${sub}</div>
+                ${s.reason ? `<div style="font-size:0.88rem;margin-top:4px;">${escapeHtml(s.reason)}</div>` : ""}
+              </div>
+              <button class="btn btn-sm btn-danger" data-rm-stock="${idx}" type="button">삭제</button>
+            </div>
+          `;
+        }).join("");
+
+        box.querySelectorAll("[data-rm-stock]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.editor.stockList.splice(Number(b.dataset.rmStock), 1);
+            state.editor.dirty = true;
+            renderStockDraftList();
+          });
+        });
+      }
+
+      function updateStockCalcPreview() {
+        const box = document.getElementById("stockCalcPreview");
+        if (state.editor.stockSide === "BUY") {
+          const p = Number(document.getElementById("buyPrice").value);
+          const q = Number(document.getElementById("buyQty").value);
+          if (p > 0 && q > 0) {
+            box.innerHTML = `<span>총 매수금액</span><strong class="mono" style="font-size:1.08rem;">${fmtWon(p * q)}</strong>`;
+          } else {
+            box.innerHTML = `<span style="color:var(--text-soft);font-size:0.9rem;">매수가와 수량을 입력하면 총 매수금액을 계산합니다</span>`;
+          }
+        } else {
+          const avg = Number(document.getElementById("sellAvgPrice").value);
+          const sell = Number(document.getElementById("sellPrice").value);
+          const q = Number(document.getElementById("sellQty").value);
+          if (avg > 0 && sell > 0 && q > 0) {
+            const pnl = (sell - avg) * q;
+            const rate = ((sell - avg) / avg) * 100;
+            const sign = pnl >= 0 ? "+" : "";
+            const cls = pnl >= 0 ? "profit-text" : "loss-text";
+            box.innerHTML = `<span>예상 실현 손익</span><span class="mono ${cls}" style="font-size:1.05rem;">${sign}${fmtWon(pnl)} (${sign}${rate.toFixed(2)}%)</span>`;
+          } else {
+            box.innerHTML = `<span style="color:var(--text-soft);font-size:0.9rem;">평단가·매도가·수량을 입력하면 실현손익을 계산합니다</span>`;
+          }
+        }
+      }
+
+      function addFishingItemFromInputs(silentIfEmpty) {
+        const species = document.getElementById("fishSpecies").value.trim();
+        const memo = document.getElementById("fishMemo").value.trim();
+        const location = document.getElementById("fishLocation").value.trim();
+        if (!species && !memo && !location) {
+          if (!silentIfEmpty) showToast("어종이나 출조 내용을 입력해 주세요");
+          return false;
+        }
+        if (!species) {
+          showToast("어종을 입력해 주세요");
+          return false;
+        }
+        state.editor.fishingList.push({
+          location,
+          secret: state.editor.fishSecret,
+          species,
+          length: document.getElementById("fishLength").value.trim(),
+          bait: document.getElementById("fishBait").value.trim(),
+          tide: document.getElementById("fishTide").value.trim(),
+          memo
+        });
+        state.editor.dirty = true;
+        clearFishingInputs();
+        renderFishingDraftList();
+        return true;
+      }
+
+      function addStockItemFromInputs(silentIfEmpty) {
+        const name = document.getElementById("stockName").value.trim();
+        if (!name) {
+          if (!silentIfEmpty) showToast("종목명을 입력해 주세요");
+          return false;
+        }
+        if (state.editor.stockSide === "BUY") {
+          const price = Number(document.getElementById("buyPrice").value);
+          const qty = Number(document.getElementById("buyQty").value);
+          if (!(price > 0 && qty > 0)) {
+            showToast("매수가와 수량을 입력해 주세요");
+            return false;
+          }
+          state.editor.stockList.push({
+            side: "BUY",
+            name,
+            price,
+            qty,
+            total: price * qty,
+            reason: document.getElementById("stockReason").value.trim()
+          });
+        } else {
+          const avgPrice = Number(document.getElementById("sellAvgPrice").value);
+          const sellPrice = Number(document.getElementById("sellPrice").value);
+          const qty = Number(document.getElementById("sellQty").value);
+          if (!(avgPrice > 0 && sellPrice > 0 && qty > 0)) {
+            showToast("평단가, 매도가, 수량을 모두 입력해 주세요");
+            return false;
+          }
+          const pnl = (sellPrice - avgPrice) * qty;
+          const rate = ((sellPrice - avgPrice) / avgPrice) * 100;
+          state.editor.stockList.push({
+            side: "SELL",
+            name,
+            avgPrice,
+            sellPrice,
+            qty,
+            pnl,
+            rate,
+            reason: document.getElementById("stockReason").value.trim()
+          });
+        }
+        state.editor.dirty = true;
+        clearStockInputs();
+        renderStockDraftList();
+        updateStockCalcPreview();
+        return true;
+      }
+
+      function commitEditorSave() {
+        const ed = state.editor;
+        if (!ed) return;
+
+        // If user typed in fishing or stock form without pressing "+ 추가", include it automatically on save
+        if (ed.fishingOn && (document.getElementById("fishSpecies").value.trim() || document.getElementById("fishMemo").value.trim())) {
+          if (!addFishingItemFromInputs(true)) return;
+        }
+        if (ed.stockOn && document.getElementById("stockName").value.trim()) {
+          if (!addStockItemFromInputs(true)) return;
+        }
+
+        const targetDate = document.getElementById("editorDateInput").value || ed.date;
+        const dailyObj = ed.dailyOn ? {
+          mood: ed.mood,
+          weather: document.getElementById("dailyWeather").value,
+          content: document.getElementById("dailyContent").value.trim()
+        } : null;
+
+        saveEntry(targetDate, {
+          daily: dailyObj,
+          fishing: ed.fishingOn ? ed.fishingList : [],
+          stocks: ed.stockOn ? ed.stockList : []
+        });
+
+        state.baseDate = targetDate;
+        state.highlightDate = targetDate;
+        closeEditorToHome();
+        showToast("저장 완료! 홈 타임라인에 반영했어요");
+      }
+
+      function exportCsv() {
+        const entries = getAllEntries();
+        const rows = [["날짜", "구분", "제목/종목/어종", "수량/체장", "금액/실현손익", "메모/사유"]];
+        entries.forEach((e) => {
+          if (e.daily) {
+            rows.push([e.date, "일상", `${e.daily.weather} (${e.daily.mood})`, "", "", e.daily.content]);
+          }
+          (e.fishing || []).forEach((f) => {
+            const loc = f.secret ? "[비공개 포인트]" : (f.location || "");
+            rows.push([e.date, "낚시", `${f.species} (${loc})`, f.length ? `${f.length}cm` : "", f.bait || "", f.memo || ""]);
+          });
+          (e.stocks || []).forEach((s) => {
+            if (s.side === "SELL") {
+              rows.push([e.date, "주식(매도)", s.name, `${s.qty}주`, `${s.pnl}원 (${(s.rate || 0).toFixed(2)}%)`, s.reason || ""]);
+            } else {
+              rows.push([e.date, "주식(매수)", s.name, `${s.qty}주`, `${s.total}원`, s.reason || ""]);
+            }
+          });
+        });
+
+        const csv = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `5Track_기록_${state.baseDate}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("CSV 파일을 준비했어요");
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll(".nav-tab").forEach((t) => {
+          t.classList.toggle("active", t.dataset.tab === tab);
+        });
+        document.getElementById("viewTimeline").classList.toggle("hidden", tab !== "timeline");
+        document.getElementById("viewCalendar").classList.toggle("hidden", tab !== "calendar");
+        document.getElementById("viewSettings").classList.toggle("hidden", tab !== "settings");
+
+        if (tab === "timeline") renderTimeline();
+        if (tab === "calendar") renderCalendar();
+      }
+
+      // Wire events
+      seedInitialDataIfNeeded();
+      applyFontScale();
+
+      document.getElementById("fontToggleBtn").addEventListener("click", () => {
+        state.fontLarge = !state.fontLarge;
+        localStorage.setItem(FONT_KEY, state.fontLarge ? "1" : "0");
+        applyFontScale();
+      });
+
+      document.getElementById("quickAddBtn").addEventListener("click", () => openEditor(state.baseDate));
+      document.getElementById("prevDayBtn").addEventListener("click", () => {
+        state.baseDate = shiftDate(state.baseDate, -1);
+        state.highlightDate = null;
+        renderTimeline();
+      });
+      document.getElementById("nextDayBtn").addEventListener("click", () => {
+        state.baseDate = shiftDate(state.baseDate, 1);
+        state.highlightDate = null;
+        renderTimeline();
+      });
+      document.getElementById("todayBtn").addEventListener("click", () => {
+        const now = new Date();
+        const yy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        state.baseDate = `${yy}-${mm}-${dd}`;
+        state.highlightDate = null;
+        renderTimeline();
+      });
+      document.getElementById("baseDateInput").addEventListener("change", (e) => {
+        if (e.target.value) {
+          state.baseDate = e.target.value;
+          state.highlightDate = null;
+          renderTimeline();
+        }
+      });
+
+      document.querySelectorAll("#filterRow .chip").forEach((c) => {
+        c.addEventListener("click", () => {
+          state.filter = c.dataset.filter;
+          document.querySelectorAll("#filterRow .chip").forEach((x) => x.classList.toggle("active", x === c));
+          renderTimeline();
+        });
+      });
+
+      document.querySelectorAll(".nav-tab").forEach((t) => {
+        t.addEventListener("click", () => switchTab(t.dataset.tab));
+      });
+
+      document.getElementById("prevMonthBtn").addEventListener("click", () => {
+        const [y, m] = state.calMonth.split("-").map(Number);
+        const dt = new Date(y, m - 2, 1);
+        state.calMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+        renderCalendar();
+      });
+      document.getElementById("nextMonthBtn").addEventListener("click", () => {
+        const [y, m] = state.calMonth.split("-").map(Number);
+        const dt = new Date(y, m, 1);
+        state.calMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+        renderCalendar();
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+      // Editor wires
+      document.getElementById("editorBackBtn").addEventListener("click", tryCloseEditor);
+      document.getElementById("editorSaveTopBtn").addEventListener("click", commitEditorSave);
+      document.getElementById("editorSaveBottomBtn").addEventListener("click", commitEditorSave);
+
+      document.getElementById("editorDateInput").addEventListener("change", (e) => {
+        if (state.editor && e.target.value) {
+          state.editor.date = e.target.value;
+          document.getElementById("editorDateTitle").textContent = e.target.value;
+          state.editor.dirty = true;
+        }
+      });
+
+      document.getElementById("toggleDaily").addEventListener("click", () => {
+        state.editor.dailyOn = !state.editor.dailyOn;
+        syncEditorUI();
+      });
+      document.getElementById("toggleFishing").addEventListener("click", () => {
+        state.editor.fishingOn = !state.editor.fishingOn;
+        syncEditorUI();
+      });
+      document.getElementById("toggleStock").addEventListener("click", () => {
+        state.editor.stockOn = !state.editor.stockOn;
+        syncEditorUI();
+      });
+
+      document.querySelectorAll("#moodChips .chip").forEach((c) => {
+        c.addEventListener("click", () => {
+          state.editor.mood = c.dataset.mood;
+          state.editor.dirty = true;
+          syncEditorUI();
+        });
+      });
+
+      document.getElementById("dailyContent").addEventListener("input", () => {
+        if (state.editor) state.editor.dirty = true;
+      });
+
+      document.getElementById("fishSecretBtn").addEventListener("click", () => {
+        state.editor.fishSecret = !state.editor.fishSecret;
+        state.editor.dirty = true;
+        syncEditorUI();
+      });
+
+      document.getElementById("addFishingItemBtn").addEventListener("click", () => {
+        if (addFishingItemFromInputs(false)) showToast("조과를 목록에 추가했어요");
+      });
+
+      document.getElementById("sideBuyBtn").addEventListener("click", () => {
+        state.editor.stockSide = "BUY";
+        syncEditorUI();
+      });
+      document.getElementById("sideSellBtn").addEventListener("click", () => {
+        state.editor.stockSide = "SELL";
+        syncEditorUI();
+      });
+
+      ["buyPrice", "buyQty", "sellAvgPrice", "sellPrice", "sellQty"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateStockCalcPreview);
+      });
+
+      document.getElementById("addStockItemBtn").addEventListener("click", () => {
+        if (addStockItemFromInputs(false)) showToast("종목을 목록에 추가했어요");
+      });
+
+      renderTimeline();
+    })();
+  </script>
+</body>
+</html>
